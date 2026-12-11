@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.15.10](https://github.com/tmchow/energon/compare/v1.15.9...v1.15.10) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** update dependency mermaid to v12.3.0 ([#213](https://github.com/tmchow/energon/issues/213)) ([3337d71](https://github.com/tmchow/energon/commit/3337d716a8d85beec666788fb2bc78a2d5114b9a))
+* **deps:** update dependency pele to v1.13.0 ([#214](https://github.com/tmchow/energon/issues/214)) ([37fdab7](https://github.com/tmchow/energon/commit/37fdab71da4fbfaf13ef5494c3fe0a6186c6870d))
+* **deps:** update runtime dependencies ([#216](https://github.com/tmchow/energon/issues/216)) ([64d0ef6](https://github.com/tmchow/energon/commit/64d0ef6c8be2219fd98b6a5523514b66138d4a70))
+* **deps:** update runtime dependencies ([#218](https://github.com/tmchow/energon/issues/218)) ([7251f14](https://github.com/tmchow/energon/commit/7251f149fc74013355f2b4eac1315ac2cfc5b177))
+
+
+### Dependencies
+
+* **deps-dev:** update dev tooling ([#217](https://github.com/tmchow/energon/issues/217)) ([3f1f08e](https://github.com/tmchow/energon/commit/3f1f08eff32b2e25be282f4b93382989e87a4df4))
+* **deps:** update dependency sharp to v0.35.6 ([#220](https://github.com/tmchow/energon/issues/220)) ([f39ae2c](https://github.com/tmchow/energon/commit/f39ae2c2b441ba6cd7fbf29b7d890c8b18cecd4b))
+* **deps:** update dependency undici to v8.12.4 ([#211](https://github.com/tmchow/energon/issues/211)) ([487c134](https://github.com/tmchow/energon/commit/487c134346b7ac49373c0afe1c2054802f51cd41))
+* **deps:** update dependency undici to v8.13.1 ([#219](https://github.com/tmchow/energon/issues/219)) ([ce97376](https://github.com/tmchow/energon/commit/ce97376df9d86d00d4a85cf90c1f65aba279b013))
+* **deps:** update dependency undici to v8.14.1 ([#223](https://github.com/tmchow/energon/issues/223)) ([441ecfc](https://github.com/tmchow/energon/commit/441ecfc955741acc282dfe7e76850cc27d5e4c31))
+* **deps:** update dependency ws to v8.23.0 ([#212](https://github.com/tmchow/energon/issues/212)) ([bcd6edf](https://github.com/tmchow/energon/commit/bcd6edf111fef59449ac83e79d6f533065fe99dd))
+* **deps:** update dependency ws to v8.23.2 ([#221](https://github.com/tmchow/energon/issues/221)) ([5477b5a](https://github.com/tmchow/energon/commit/5477b5a8824f5928b7f357d1e02424817dcf0bdb))
+* **deps:** update github actions ([#222](https://github.com/tmchow/energon/issues/222)) ([d2008a5](https://github.com/tmchow/energon/commit/d2008a5d6758284bb5136b7e9a34304b25c6b95b))
+
 ## [1.15.9](https://github.com/tmchow/energon/compare/v1.15.8...v1.15.9) (2026-11-01)
 
 
