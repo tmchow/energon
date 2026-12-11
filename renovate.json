@@ -42,6 +42,13 @@
       "groupName": "dev tooling"
     },
     {
+      "description": "Keep tooling/svelte on TypeScript 6 until svelte-check supports TypeScript 7 (see docs/design/README.md).",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["tooling/svelte/package.json"],
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    },
+    {
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions",
       "schedule": ["* 0-3 1 * *"],
