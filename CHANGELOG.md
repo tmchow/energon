@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.11](https://github.com/tmchow/energon/compare/v1.15.10...v1.15.11) (2026-12-14)
+
+
+### Dependencies
+
+* **deps-dev:** update dev tooling ([#226](https://github.com/tmchow/energon/issues/226)) ([c3ecd93](https://github.com/tmchow/energon/commit/c3ecd931b61ee358d38f0c17aba34c5a4b307cbf))
+
 ## [1.15.10](https://github.com/tmchow/energon/compare/v1.15.9...v1.15.10) (2026-12-11)
 
 
