@@ -6,7 +6,7 @@
     "check": "svelte-check --workspace ../.. --tsconfig src/ui/tsconfig.json"
   },
   "devDependencies": {
-    "svelte-check": "4.8.0",
+    "svelte-check": "4.8.2",
     "typescript": "^6.0.0"
   }
 }
