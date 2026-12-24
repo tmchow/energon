@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.15.11](https://github.com/tmchow/energon/compare/v1.15.10...v1.15.11) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** update runtime dependencies ([#225](https://github.com/tmchow/energon/issues/225)) ([e05b803](https://github.com/tmchow/energon/commit/e05b803959034dc1185742620ac2fa8d37cea848))
+
+
+### Dependencies
+
+* **deps-dev:** update dev tooling ([#226](https://github.com/tmchow/energon/issues/226)) ([c3ecd93](https://github.com/tmchow/energon/commit/c3ecd931b61ee358d38f0c17aba34c5a4b307cbf))
+* **deps-dev:** update dev tooling ([#229](https://github.com/tmchow/energon/issues/229)) ([60bda03](https://github.com/tmchow/energon/commit/60bda031d3c8c0a3c6e35b14aa058c20c20d7e65))
+* **deps:** update dependency ws to v8.23.4 ([#228](https://github.com/tmchow/energon/issues/228)) ([dc08642](https://github.com/tmchow/energon/commit/dc086427d70cd7bbc900eb713d180d680c197cfa))
+
 ## [1.15.10](https://github.com/tmchow/energon/compare/v1.15.9...v1.15.10) (2026-12-11)
 
 
