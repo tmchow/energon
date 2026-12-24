@@ -1,5 +1,5 @@
 import { env } from "cloudflare:test";
-import { deflateSync, strToU8, zipSync, Zip, ZipDeflate } from "fflate";
+import { deflateSync, strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import {
   indexSiteZip,
@@ -110,6 +110,51 @@ function zip64Descriptor() {
   u32(end + 16, 0xffffffff);
   return { bytes, plain };
 }
+// Build a spec-compliant signed ZIP32 descriptor archive directly instead of using fflate's streaming Zip (0.8.4 drops bit 3 from the central directory, 101arrowz/fflate#325).
+function zip32Descriptor(name: string, content: string) {
+  const nameBytes = strToU8(name);
+  const plain = strToU8(content);
+  const compressed = deflateSync(plain);
+  const sum = crc32(plain);
+  const localSize = 30 + nameBytes.length;
+  const descriptor = localSize + compressed.length;
+  const cd = descriptor + 16;
+  const cdSize = 46 + nameBytes.length;
+  const end = cd + cdSize;
+  const bytes = new Uint8Array(end + 22);
+  const view = new DataView(bytes.buffer);
+  const u16 = (p: number, n: number) => view.setUint16(p, n, true);
+  const u32 = (p: number, n: number) => view.setUint32(p, n, true);
+  u32(0, 0x04034b50);
+  u16(4, 20);
+  u16(6, 0x0808);
+  u16(8, 8);
+  u16(26, nameBytes.length);
+  u16(28, 0);
+  bytes.set(nameBytes, 30);
+  bytes.set(compressed, localSize);
+  u32(descriptor, 0x08074b50);
+  u32(descriptor + 4, sum);
+  u32(descriptor + 8, compressed.length);
+  u32(descriptor + 12, plain.length);
+  u32(cd, 0x02014b50);
+  u16(cd + 4, 20);
+  u16(cd + 6, 20);
+  u16(cd + 8, 0x0808);
+  u16(cd + 10, 8);
+  u32(cd + 16, sum);
+  u32(cd + 20, compressed.length);
+  u32(cd + 24, plain.length);
+  u16(cd + 28, nameBytes.length);
+  u32(cd + 42, 0);
+  bytes.set(nameBytes, cd + 46);
+  u32(end, 0x06054b50);
+  u16(end + 8, 1);
+  u16(end + 10, 1);
+  u32(end + 12, cdSize);
+  u32(end + 16, cd);
+  return bytes;
+}
 
 describe("R2 site ZIP reader", () => {
   it("extracts stored and deflated files, strips wrapper and skips junk", async () => {
@@ -129,23 +174,7 @@ describe("R2 site ZIP reader", () => {
     expect(new Uint8Array(await extract(await stage(bytes)))).toEqual(plain);
   });
   it("accepts signed ZIP32 descriptors and Unicode names", async () => {
-    const chunks: Uint8Array[] = [];
-    const zip = new Zip((error, bytes) => {
-      if (error) throw error;
-      chunks.push(bytes);
-    });
-    const file = new ZipDeflate("site/é.html");
-    zip.add(file);
-    file.push(strToU8("hello descriptor"), true);
-    zip.end();
-    const archive = new Uint8Array(
-      chunks.reduce((n, chunk) => n + chunk.length, 0),
-    );
-    let offset = 0;
-    for (const chunk of chunks) {
-      archive.set(chunk, offset);
-      offset += chunk.length;
-    }
+    const archive = zip32Descriptor("site/é.html", "hello descriptor");
     const index = await stage(archive);
     expect(index.entries[0].path).toBe("é.html");
     expect(new TextDecoder().decode(await extract(index))).toBe(
