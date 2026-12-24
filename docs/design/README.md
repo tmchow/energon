@@ -38,7 +38,7 @@ The last two commands build and serve the local specimen at `http://127.0.0.1:18
 
 Wrangler's custom build and both Vitest configurations run `build:ui`. Generated server code and CSS go to `src/generated/`; content-hashed browser JavaScript goes to `public/static/ui/`. Both are ignored by Git. Ambient declarations cover the generated server entry and asset manifest so typecheck also works before the first build on a fresh checkout. `/static/ui/*` passes through the Worker to enforce the hostname boundary before serving assets. Public gates and Markdown do not load the application bundle.
 
-`npm run typecheck` checks both the Worker and Svelte UI. The isolated `tooling/svelte` npm workspace supplies TypeScript 6 for `svelte-check`, whose current peer range does not yet support the Worker's TypeScript 7. This preserves the root compiler version and avoids forced peer dependencies.
+`npm run typecheck` checks both the Worker and Svelte UI on TypeScript 7, using `svelte-check` with `@sveltejs/ts-content-mapper` registered in `src/ui/tsconfig.json`.
 
 The handoff CSS contains a glob inside its opening comment that prematurely closes the comment. The build repairs that comment in memory; the source stays byte-for-byte identical. Application overrides also make conduit units travel the full line and retain desktop access to the More menu. `src/ui/ambient-field.ts` draws the ambient field on a canvas behind every Energon-authored page; `setGatherFrame` from that module is how a page asks the field to fly behind an element (the hub does this on drag-over). Public Markdown and the gate do not load it. Respect `prefers-reduced-motion` and keep the supplied cube geometry.
 
