@@ -46,6 +46,18 @@
       "groupName": "GitHub Actions",
       "schedule": ["* 0-3 1 * *"],
       "semanticCommitScope": "deps"
+    },
+    {
+      "description": "Keep @types/node on v24 while engines.node stays >=24 so typecheck catches APIs newer than Node 24.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@types/node"],
+      "allowedVersions": "<25"
+    },
+    {
+      "description": "Keep single-version GitHub Actions jobs (deploy, fuzz) on Node 24 while engines.node stays >=24; CI tests [24, 26] in its matrix.",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["node"],
+      "allowedVersions": "<25"
     }
   ]
 }
