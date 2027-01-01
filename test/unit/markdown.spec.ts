@@ -16,7 +16,13 @@ describe("markdown diagram vendor", () => {
     for (const chunk of lazyChunks) expect(existsSync(resolve("public/static/pele", chunk)), chunk).toBe(true);
     const entry = resolve("public/static/mermaid/mermaid.esm.min.mjs");
     expect(existsSync(entry)).toBe(true);
-    expect(readFileSync(entry, "utf8")).toContain("chunks/mermaid.esm.min/");
+    const mermaidSrc = readFileSync(entry, "utf8");
+    expect(mermaidSrc).toContain("./chunks/");
+    expect(mermaidSrc).toContain("chunks/diagram-flowchart.mjs");
+    expect(mermaidSrc).toContain("chunks/plugin-math-engine.mjs");
+    const mermaidChunks = [...mermaidSrc.matchAll(/["'](?:\.\/)?(chunks\/[^"']+\.mjs)["']/g)].map((m) => m[1]);
+    expect(mermaidChunks.length).toBeGreaterThan(0);
+    for (const chunk of mermaidChunks) expect(existsSync(resolve("public/static/mermaid", chunk)), chunk).toBe(true);
   });
 });
 
@@ -50,6 +56,16 @@ describe("markdown page shell", () => {
       expect(call.options).not.toHaveProperty("config");
     }
     expect(new Set(run.peleCalls.map((call) => call.options.idPrefix)).size).toBe(3);
+  });
+
+  it("blocks mermaid CDN startOnLoad from clobbering Pele or racing initialize", async () => {
+    const pele = { render: (source: string) => Promise.resolve({ svg: `<svg>${source}</svg>` }) };
+    const run = await runDiagramRuntime(["graph LR", "graph TD\n  A[\"$$x^2$$\"]"], { pele });
+    expect(run.autoRuns).toEqual([]);
+    expect(run.pres[0].innerHTML).toBe("<svg>graph LR</svg>");
+    expect(run.pres[0].getAttribute("data-processed")).toBe("true");
+    expect(run.mermaidRuns).toEqual([[run.pres[1]]]);
+    expect(run.pres[1].getAttribute("data-processed")).toBe("true");
   });
 
   it("skips mermaid when Pele draws every diagram", async () => {
@@ -138,7 +154,7 @@ describe("markdown page shell", () => {
     expect(html).toContain('"edgeLabelBackground":"#2a2548"');
     expect(html).toContain('"darkMode":true');
     expect(html).toContain('"useGradient":false');
-    expect(html).toContain("g.edgeLabel rect{display:none");
+    expect(html).not.toContain("themeCSS");
   });
 
   it("loads expand without mermaid on table-only pages", () => {
@@ -187,7 +203,14 @@ describe("markdown page shell", () => {
   });
 });
 
-type FakePre = { textContent: string; innerHTML: string };
+type FakePre = {
+  textContent: string;
+  innerHTML: string;
+  attrs: Map<string, string>;
+  getAttribute: (name: string) => string | null;
+  setAttribute: (name: string, value: string) => void;
+  removeAttribute: (name: string) => void;
+};
 type PeleFake = { render: (source: string) => Promise<{ svg: string }> } | null;
 
 /** Runs the page's inline diagram module with fake Pele, mermaid, and expand modules. */
@@ -198,12 +221,29 @@ async function runDiagramRuntime(
   const html = markdownPage({ title: "diagram.md", html: "", mermaid: true });
   const modules = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   expect(modules).toHaveLength(1);
-  const pres: FakePre[] = sources.map((textContent) => ({ textContent, innerHTML: "" }));
+  const pres: FakePre[] = sources.map((textContent) => {
+    const attrs = new Map<string, string>();
+    return {
+      textContent,
+      innerHTML: "",
+      attrs,
+      getAttribute: (name) => attrs.get(name) ?? null,
+      setAttribute: (name, value) => {
+        attrs.set(name, value);
+      },
+      removeAttribute: (name) => {
+        attrs.delete(name);
+      },
+    };
+  });
   const events: string[] = [];
   const imports: string[] = [];
   const peleCalls: { source: string; options: Record<string, unknown> }[] = [];
   const mermaidRuns: FakePre[][] = [];
+  const autoRuns: FakePre[] = [];
   let mermaidConfig: Record<string, unknown> = {};
+  let startOnLoad = true;
+  let initialized = false;
   let releaseFonts = () => {};
   const fontsReady = opts.holdFonts ? new Promise<void>((resolve) => (releaseFonts = resolve)) : Promise.resolve();
   const load = async (path: string) => {
@@ -221,12 +261,33 @@ async function runDiagramRuntime(
     }
     if (path === MERMAID_SCRIPT_URL) {
       if (opts.mermaid === null) throw new Error("mermaid unavailable");
+      // Mirror Mermaid v13's CDN entry scheduling contentLoaded() via microtask on import.
+      queueMicrotask(() => {
+        if (!startOnLoad) return;
+        for (const node of pres) {
+          if (node.getAttribute("data-processed")) continue;
+          node.setAttribute("data-processed", "true");
+          node.innerHTML = "<svg>clobbered</svg>";
+          autoRuns.push(node);
+        }
+      });
       return {
         default: {
-          initialize: (config: Record<string, unknown>) => (mermaidConfig = config),
+          initialize: (config: Record<string, unknown>) => {
+            initialized = true;
+            if ("startOnLoad" in config) startOnLoad = Boolean(config.startOnLoad);
+            mermaidConfig = config;
+          },
           run: async ({ nodes }: { nodes: FakePre[] }) => {
+            expect(initialized).toBe(true);
+            const rendered: FakePre[] = [];
+            for (const node of nodes) {
+              if (node.getAttribute("data-processed")) continue;
+              node.setAttribute("data-processed", "true");
+              rendered.push(node);
+            }
             events.push("mermaid");
-            mermaidRuns.push(nodes);
+            mermaidRuns.push(rendered);
           },
         },
       };
@@ -245,5 +306,5 @@ async function runDiagramRuntime(
     releaseFonts();
   }
   await done;
-  return { pres, events, imports, peleCalls, mermaidRuns, mermaidConfig };
+  return { pres, events, imports, peleCalls, mermaidRuns, autoRuns, mermaidConfig };
 }

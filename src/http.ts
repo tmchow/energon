@@ -126,12 +126,13 @@ export function applyIsolation(headers: Headers, contentType: string): void {
 
 /**
  * ESM entries + lazy chunks. Served from assets, not the Worker isolate.
- * Chunks are content-hashed but entries are not; the version query makes an upgrade miss stale caches.
+ * Entries carry the package version query; unhashed Mermaid v13 diagram/plugin
+ * chunks revalidate with `no-cache` so upgrades cannot load stale chunk graphs.
  */
 export const PELE_SCRIPT_PATH = "/static/pele/lazy.js";
 export const MERMAID_SCRIPT_PATH = "/static/mermaid/mermaid.esm.min.mjs";
 export const PELE_SCRIPT_URL = `${PELE_SCRIPT_PATH}?v=${dependencies.pele}`;
-export const MERMAID_SCRIPT_URL = `${MERMAID_SCRIPT_PATH}?v=${dependencies.mermaid}`;
+export const MERMAID_SCRIPT_URL = `${MERMAID_SCRIPT_PATH}?v=${dependencies["@mermaid-js/mermaid-max"]}`;
 export const MD_EXPAND_SCRIPT_PATH = "/static/md-expand.mjs";
 
 export function isDiagramAssetPath(path: string): boolean {
@@ -155,7 +156,12 @@ export async function serveDiagramAsset(env: Env, request: Request): Promise<Res
   if (!/javascript|ecmascript/i.test(type)) {
     headers.set("content-type", "text/javascript; charset=utf-8");
   }
-  if (!headers.has("cache-control")) headers.set("cache-control", "public, max-age=86400");
+  const pathname = new URL(request.url).pathname;
+  if (pathname.startsWith("/static/mermaid/chunks/") && !/^\/static\/mermaid\/chunks\/chunk-[A-Z0-9]+\.mjs$/.test(pathname)) {
+    headers.set("cache-control", "public, no-cache");
+  } else if (!headers.has("cache-control")) {
+    headers.set("cache-control", "public, max-age=86400");
+  }
   return new Response(asset.body, { status: asset.status, headers });
 }
 
