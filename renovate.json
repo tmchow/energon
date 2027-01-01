@@ -25,13 +25,13 @@
     },
     {
       "description": "Vendored into public/static and run in readers' browsers: one PR each, never grouped.",
-      "matchPackageNames": ["pele", "mermaid"],
+      "matchPackageNames": ["pele", "@mermaid-js/mermaid-max"],
       "prBodyNotes": ["Check diagrams in a browser before merging (verify-energon `features/publish-site.md`, site-mermaid). CI proves the vendored files load, not how they draw."]
     },
     {
       "matchManagers": ["npm"],
       "matchDepTypes": ["dependencies"],
-      "matchPackageNames": ["!pele", "!mermaid"],
+      "matchPackageNames": ["!pele", "!@mermaid-js/mermaid-max"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "runtime dependencies"
     },

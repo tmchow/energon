@@ -20,10 +20,11 @@ const BUILDS = [
   },
   {
     name: "mermaid",
-    dist: join(ROOT, "node_modules", "mermaid", "dist"),
+    dist: join(ROOT, "node_modules", "@mermaid-js", "mermaid-max", "dist"),
     dest: join(STATIC, "mermaid"),
+    srcEntry: "mermaid-max.esm.min.mjs",
     entry: "mermaid.esm.min.mjs",
-    chunkDir: "chunks/mermaid.esm.min",
+    chunkDir: "chunks",
   },
 ];
 
@@ -33,7 +34,9 @@ function fail(message) {
 }
 
 function chunkNames(dir) {
-  return readdirSync(dir).filter((name) => /\.m?js$/.test(name));
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.m?js$/.test(entry.name))
+    .map((entry) => entry.name);
 }
 
 function vendorPresent({ dest, entry, chunkDir }) {
@@ -50,8 +53,8 @@ if (process.argv.includes("--check")) {
   process.exit(0);
 }
 
-for (const { name, dist, dest, entry, chunkDir } of BUILDS) {
-  const srcEntry = join(dist, entry);
+for (const { name, dist, dest, entry, srcEntry: srcEntryName, chunkDir } of BUILDS) {
+  const srcEntry = join(dist, srcEntryName ?? entry);
   const srcChunks = join(dist, chunkDir);
   if (!existsSync(srcEntry) || !existsSync(srcChunks)) {
     fail(`${name} is not installed (need ${srcEntry} and ${srcChunks}).`);

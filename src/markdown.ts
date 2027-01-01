@@ -175,13 +175,6 @@ function mermaidTheme(p: MermaidPalette) {
   };
 }
 
-function mermaidThemeCss(theme: { edgeLabelBackground: string; textColor: string; nodeBorder: string }): string {
-  const bg = theme.edgeLabelBackground;
-  const fg = theme.textColor;
-  const bd = theme.nodeBorder;
-  return `.labelBkg{background:transparent;border:0;padding:0}span.edgeLabel p{background-color:${bg};color:${fg};border:1px solid ${bd};border-radius:4px;padding:1px 6px}span.edgeLabel:empty{display:none}g.edgeLabel rect{display:none}`;
-}
-
 // Mermaid bakes fills at initialize and cannot read CSS variables, so these hex copy the
 // design tokens and --pele-* in styles.css; markdown.spec.ts fails when they drift.
 const MERMAID_THEME_LIGHT = mermaidTheme({
@@ -214,8 +207,6 @@ const MERMAID_THEME_DARK = mermaidTheme({
 });
 const MERMAID_THEME_LIGHT_JSON = JSON.stringify(MERMAID_THEME_LIGHT);
 const MERMAID_THEME_DARK_JSON = JSON.stringify(MERMAID_THEME_DARK);
-const MERMAID_THEME_LIGHT_CSS_JSON = JSON.stringify(mermaidThemeCss(MERMAID_THEME_LIGHT));
-const MERMAID_THEME_DARK_CSS_JSON = JSON.stringify(mermaidThemeCss(MERMAID_THEME_DARK));
 
 // Pele cannot draw KaTeX ($$); those diagrams, and any Pele error (including its size limit), go to mermaid.
 // Render before loading expand: a failed expand import must not leave fences as source.
@@ -239,6 +230,10 @@ for (const [index, pre] of pres.entries()) {
   }
 }
 if (fallback.length) {
+  // Mermaid's CDN entry schedules startOnLoad on import; mark every fence processed
+  // until initialize({ startOnLoad: false }) runs so it cannot clobber Pele SVGs or
+  // race fallback renders before theme "base" is configured.
+  for (const pre of pres) pre.setAttribute("data-processed", "true");
   try {
     const { default: mermaid } = await import("${MERMAID_SCRIPT_URL}");
     const light = matchMedia("(prefers-color-scheme: light)").matches;
@@ -271,8 +266,8 @@ if (fallback.length) {
       treemap: fit,
       xyChart: fit,
       themeVariables: theme,
-      themeCSS: light ? ${MERMAID_THEME_LIGHT_CSS_JSON} : ${MERMAID_THEME_DARK_CSS_JSON},
     });
+    for (const pre of fallback) pre.removeAttribute("data-processed");
     await mermaid.run({ nodes: fallback });
   } catch {
     /* keep whatever SVG mermaid drew */
